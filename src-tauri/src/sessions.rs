@@ -421,6 +421,24 @@ impl Runtime {
         (closed.len(), failed.len())
     }
 
+    pub fn finish_closing_tracked_roblox(&mut self) -> Result<()> {
+        if self.can_cancel() {
+            self.cancel();
+        }
+        let now = Instant::now();
+        for session in self.clients.values_mut() {
+            session.close_intent = Some(CloseIntent::stop(now));
+            if session.process.try_wait().map_err(|error| error.to_string())?.is_none() {
+                if let Err(error) = session.process.kill() {
+                    if !matches!(session.process.try_wait(), Ok(Some(_))) {
+                        return Err(format!("O Windows recusou o fechamento de um cliente do Roblox ({error})."));
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub fn grid(&mut self, monitors: &[usize]) -> Result<()> {
         let mut clients: Vec<_> = self.clients.iter_mut().collect();
         clients.sort_by_key(|(&id, _)| id);
@@ -1441,6 +1459,25 @@ mod tests {
         let status = session.process.wait().unwrap();
         let (_, _, next) = exit_outcome(&mut session, 1, !status.success(), None, true, deadline);
         assert_eq!(next.unwrap().target.job, "job-a");
+    }
+
+    #[test]
+    fn update_shutdown_cancels_the_queue_and_closes_the_tracked_child_without_relaunch() {
+        let mut session = client_fixture(None);
+        session.process = Command::new("powershell.exe")
+            .args(["-NoProfile", "-NonInteractive", "-Command", "Start-Sleep -Seconds 30"])
+            .creation_flags(0x08000000)
+            .spawn()
+            .unwrap();
+        let mut runtime = Runtime::default();
+        runtime.queue.push(2);
+        runtime.clients.insert(1, session);
+        runtime.finish_closing_tracked_roblox().unwrap();
+        assert!(!runtime.can_cancel());
+        let session = runtime.clients.get_mut(&1).unwrap();
+        assert!(!session.process.wait().unwrap().success());
+        let (_, _, restart) = exit_outcome(session, 1, true, None, true, Instant::now());
+        assert!(restart.is_none());
     }
 
     #[test]

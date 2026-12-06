@@ -11,6 +11,12 @@ type Release = {
 // Adicione cada nova versão no início da lista. A interface mostra as cinco mais recentes.
 export const releaseNotes: readonly Release[] = [
   {
+    version: "0.2.19",
+    changes: [
+      { kind: "Novo", text: "Busque e instale atualizações assinadas pelo próprio IdleStrap." },
+    ],
+  },
+  {
     version: "0.2.18",
     changes: [
       { kind: "Novo", text: "Histórico das cinco últimas versões em Configurações." },

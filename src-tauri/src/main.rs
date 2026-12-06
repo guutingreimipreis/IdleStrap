@@ -9,6 +9,7 @@ mod native;
 mod optimizer;
 mod roblox;
 mod sessions;
+mod updates;
 mod webhook;
 
 use tauri::{
@@ -78,6 +79,8 @@ fn main() {
         );
     }
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updates::AvailableUpdate::default())
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             show_main(app)
         }))
@@ -135,6 +138,8 @@ fn main() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            updates::check_for_update,
+            updates::install_update,
             commands::snapshot,
             commands::add_account,
             commands::account_photos,

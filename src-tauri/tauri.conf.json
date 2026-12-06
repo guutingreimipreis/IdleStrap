@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "IdleStrap",
-  "version": "0.2.18",
+  "version": "0.2.19",
   "identifier": "com.idlestrap.desktop",
   "build": {
     "beforeDevCommand": "pnpm dev --port 1420 --strictPort",
@@ -18,8 +18,17 @@
       "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' asset: data: https://tr.rbxcdn.com; connect-src ipc: http://ipc.localhost"
     }
   },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEY5MzVGNTExQTkxRjgxQjYKUldTMmdSK3BFZlUxK1FUZmxnakpoZHovbm9DNlR1SFJ5dkZMekJja1Q1dXhUNmV6WFV6ZlFHRzcK",
+      "endpoints": ["https://github.com/guutingreimipreis/IdleStrap/releases/latest/download/latest.json"],
+      "requireSignedVersion": true,
+      "windows": { "installMode": "passive" }
+    }
+  },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": ["nsis"],
     "icon": ["icons/icon.png", "icons/icon.ico"]
   }

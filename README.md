@@ -93,6 +93,7 @@ A interface TypeScript roda no WebView2. Ela usa `invoke()` para chamar comandos
 
 | Versão | O que mudou |
 | --- | --- |
+| **0.2.19** | Adicionou **Buscar atualizações** em Configurações. O IdleStrap verifica a assinatura do pacote, solicita o fechamento das janelas do Roblox e reabre ao final da instalação. |
 | **0.2.18** | Adicionou **Novidades** no rodapé de Configurações, com as cinco versões mais recentes e notas curtas sobre correções, melhorias e adições. |
 | **0.2.17** | Corrigiu a reconexão presa em «Reconexão agendada». Se o cliente passar do prazo de fechamento normal, o IdleStrap solicita o encerramento do processo rastreado e espera a confirmação da saída antes de relançar. Falhas ficam registradas em **Atividade**. O setup personalizado inclui essa versão. |
 | **0.2.16** | Ajustou a simetria, a altura e os espaçamentos das abas. A última fileira de **Jogar** fica centralizada quando a janela estreita. |
@@ -122,6 +123,8 @@ Para rodar apenas o teste público da API do Roblox, sem usar uma conta, execute
 O build do Tauri gera o pacote NSIS. O script [`build-setup-window.ps1`](scripts/build-setup-window.ps1) usa esse pacote para montar o instalador personalizado e lê a versão diretamente dos metadados do pacote interno.
 
 Ao publicar uma versão estável no GitHub Releases, anexe o setup com o nome `IdleStrapInstaller.exe` para manter o link de download direto funcionando.
+
+Para o updater, anexe também o pacote interno NSIS e o manifesto `latest.json` da mesma versão. No manifesto, configure a URL do pacote NSIS em `platforms.windows-x86_64.url` e o conteúdo da assinatura correspondente em `platforms.windows-x86_64.signature`. A assinatura deve incluir a versão anunciada. Guarde a chave privada e sua senha fora do repositório. [Documentação do updater do Tauri](https://v2.tauri.app/plugin/updater/)
 
 Ao preparar uma versão, registre as mudanças no início de [`src/release-notes.ts`](src/release-notes.ts). A interface mostra as cinco entradas mais recentes.
 

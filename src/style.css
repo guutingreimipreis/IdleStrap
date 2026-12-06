@@ -783,7 +783,7 @@ body[data-density="compact"] .account-identity .account-photo { width: 26px; hei
 .settings-navigation { --view-columns: 4; max-width: 600px; }
 .settings-category { display: grid; gap: 12px; min-width: 0; }
 .settings-category > form + form { margin-top: 0; }
-.settings-release-footer { display: flex; justify-content: flex-end; margin-top: 10px; }
+.settings-release-footer { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 10px; }
 button.settings-release-link { min-height: 32px; gap: 7px; padding: 4px 7px; border: 0; font-size: .83rem; }
 .settings-release-link .glyph { width: 14px; height: 14px; }
 .settings-release-link small { color: var(--subtle); font-size: inherit; font-variant-numeric: tabular-nums; }

@@ -689,7 +689,8 @@ function settingsContent() {
 function showSettings() {
   return head("Configurações") + viewChoices("Categorias de configurações", "settings-view", settingsViews, settingsView, "top-tabs settings-navigation") +
     '<div class="view-content settings-category">' + settingsContent() + '</div>' +
-    '<div class="settings-release-footer"><button type="button" class="quiet settings-release-link" data-action="release-notes" aria-haspopup="dialog">' +
+    '<div class="settings-release-footer">' + action("check-updates", "Buscar atualizações", 'aria-haspopup="dialog"', "quiet settings-release-link") +
+    '<button type="button" class="quiet settings-release-link" data-action="release-notes" aria-haspopup="dialog">' +
     icon("history") + ' <span>Novidades</span><small>v' + esc(releaseNotes[0].version) + '</small></button></div>';
 }
 
@@ -1153,6 +1154,37 @@ app.addEventListener("click", async event => {
       case "release-notes":
         showReleaseNotes();
         return;
+      case "check-updates": {
+        dialog("Atualizações", '<p role="status" data-update-status>Buscando atualizações…</p>', "updates-form", "");
+        const status = app.querySelector<HTMLElement>("[data-update-status]")!;
+        try {
+          const version = await invoke<string | null>("check_for_update");
+          if (!status.isConnected || !status.closest("dialog")?.open) return;
+          status.textContent = version ? "A versão " + version + " está disponível." : "Você já está na versão mais recente.";
+          if (version) {
+            status.insertAdjacentHTML("afterend", '<p class="muted">A atualização fecha todas as janelas do Roblox e do IdleStrap. Salve o progresso antes de continuar. O IdleStrap reabre ao terminar.</p>');
+            status.parentElement?.querySelector(".row.end")?.insertAdjacentHTML("beforeend",
+              action("install-update", "Atualizar e reiniciar", "", "primary"));
+          }
+        } catch (error) {
+          status.textContent = String(error);
+        }
+        return;
+      }
+      case "install-update": {
+        button.disabled = true;
+        const status = app.querySelector<HTMLElement>("[data-update-status]")!;
+        status.textContent = "Baixando e verificando a assinatura…";
+        try {
+          saveWorkspace(true);
+          await writes;
+          await invoke("install_update");
+        } catch (error) {
+          status.textContent = String(error);
+          button.disabled = false;
+        }
+        return;
+      }
       case "reload-fps": {
         const form = button.closest("form");
         if (!form) return;
