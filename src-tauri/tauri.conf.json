@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "IdleStrap",
+  "version": "0.2.18",
+  "identifier": "com.idlestrap.desktop",
+  "build": {
+    "beforeDevCommand": "pnpm dev --port 1420 --strictPort",
+    "beforeBuildCommand": "pnpm build",
+    "devUrl": "http://localhost:1420",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      { "label": "main", "title": "IdleStrap", "theme": "Dark", "decorations": false, "width": 1180, "height": 780, "minWidth": 760, "minHeight": 560 },
+      { "label": "overlay", "title": "IdleStrap", "theme": "Dark", "width": 330, "height": 450, "visible": false, "alwaysOnTop": true, "skipTaskbar": true, "resizable": false }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' asset: data: https://tr.rbxcdn.com; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.png", "icons/icon.ico"]
+  }
+}
